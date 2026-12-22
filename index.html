@@ -1,0 +1,345 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#151923">
+<title>ЕГЭ 2028</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 20px;
+  background: #151923;
+  color: #ffffff;
+  font-family: -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+}
+
+.container {
+  max-width: 500px;
+  margin: 0 auto;
+}
+
+.header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 25px;
+}
+
+h1 {
+  font-size: 27px;
+  margin: 0;
+}
+
+.year {
+  color: #9299aa;
+  font-size: 13px;
+  margin-top: 5px;
+}
+
+.date {
+  color: #9299aa;
+  font-size: 13px;
+}
+
+.card {
+  background: #202635;
+  border: 1px solid #30394b;
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 15px;
+}
+
+.day {
+  font-size: 13px;
+  color: #9299aa;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.subject {
+  font-size: 25px;
+  font-weight: 700;
+  margin: 12px 0 5px;
+}
+
+.description {
+  color: #9299aa;
+  font-size: 14px;
+}
+
+.task {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px 0;
+  border-bottom: 1px solid #30394b;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.task:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.task input {
+  width: 21px;
+  height: 21px;
+  accent-color: #43b581;
+  flex-shrink: 0;
+}
+
+.task.done span {
+  color: #777f91;
+  text-decoration: line-through;
+}
+
+.progress {
+  margin-top: 20px;
+  background: #30394b;
+  height: 7px;
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: #43b581;
+  transition: width .2s;
+}
+
+.progress-text {
+  color: #9299aa;
+  font-size: 13px;
+  margin-top: 10px;
+}
+
+.reset {
+  color: #9299aa;
+  background: transparent;
+  border: 1px solid #394256;
+  border-radius: 10px;
+  padding: 11px 15px;
+  margin-top: 10px;
+  width: 100%;
+  font-size: 14px;
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+  <div class="header">
+    <div>
+      <h1>ЕГЭ 2028</h1>
+      <div class="year">МОЁ РАСПИСАНИЕ</div>
+    </div>
+    <div class="date" id="date"></div>
+  </div>
+
+  <div class="card">
+    <div class="day" id="day"></div>
+    <div class="subject" id="subject"></div>
+    <div class="description" id="description"></div>
+  </div>
+
+  <div class="card">
+    <div style="font-size:17px;font-weight:700;margin-bottom:10px">
+      Задачи на сегодня
+    </div>
+    <div id="tasks"></div>
+
+    <div class="progress">
+      <div class="progress-bar" id="bar"></div>
+    </div>
+
+    <div class="progress-text" id="progress"></div>
+    <button class="reset" onclick="resetTasks()">
+      Сбросить отметки
+    </button>
+  </div>
+
+</div>
+
+<script>
+const schedule = [
+  {
+    day: "Понедельник",
+    subject: "Математика",
+    color: "#4F8CFF",
+    description: "День математики",
+    tasks: [
+      "Посмотреть вебинар",
+      "Выполнить домашнее задание",
+      "Разобрать ошибки"
+    ]
+  },
+  {
+    day: "Вторник",
+    subject: "Русский язык",
+    color: "#43B581",
+    description: "День русского языка",
+    tasks: [
+      "Посмотреть вебинар",
+      "Повторить правила",
+      "Выполнить домашнее задание"
+    ]
+  },
+  {
+    day: "Среда",
+    subject: "Информатика",
+    color: "#A477FF",
+    description: "День информатики",
+    tasks: [
+      "Посмотреть вебинар",
+      "Выполнить домашнее задание",
+      "Практика Python"
+    ]
+  },
+  {
+    day: "Четверг",
+    subject: "Математика",
+    color: "#4F8CFF",
+    description: "День математики",
+    tasks: [
+      "Посмотреть вебинар",
+      "Выполнить домашнее задание",
+      "Дополнительные задания"
+    ]
+  },
+  {
+    day: "Пятница",
+    subject: "Математика",
+    color: "#4F8CFF",
+    description: "Повторение материала",
+    tasks: [
+      "Повторить темы за неделю",
+      "Решить задания ЕГЭ",
+      "Разобрать ошибки"
+    ]
+  },
+  {
+    day: "Суббота",
+    subject: "Информатика",
+    color: "#A477FF",
+    description: "День информатики",
+    tasks: [
+      "Посмотреть вебинар",
+      "Выполнить домашнее задание",
+      "Практика Python"
+    ]
+  },
+  {
+    day: "Воскресенье",
+    subject: "Отдых",
+    color: "#43B581",
+    description: "День восстановления",
+    tasks: [
+      "Отдохнуть и восстановить силы"
+    ]
+  }
+];
+
+let currentDate = "";
+let checked = [];
+
+function render() {
+  const now = new Date();
+  const dayIndex = now.getDay() === 0 ? 6 : now.getDay() - 1;
+  const today = schedule[dayIndex];
+  const dateKey = now.toLocaleDateString("sv-SE");
+
+  if (dateKey !== currentDate) {
+    currentDate = dateKey;
+    checked = JSON.parse(
+      localStorage.getItem("ege-" + dateKey) || "[]"
+    );
+  }
+
+  document.getElementById("date").textContent =
+    now.toLocaleDateString("ru-RU", {
+      day: "numeric",
+      month: "long"
+    });
+
+  document.getElementById("day").textContent = today.day;
+
+  const subject = document.getElementById("subject");
+  subject.textContent = today.subject;
+  subject.style.color = today.color;
+
+  document.getElementById("description").textContent =
+    today.description;
+
+  const tasks = document.getElementById("tasks");
+  tasks.innerHTML = "";
+
+  today.tasks.forEach((task, index) => {
+    const label = document.createElement("label");
+    label.className = "task" + (checked.includes(index) ? " done" : "");
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = checked.includes(index);
+
+    checkbox.addEventListener("change", () => {
+      if (checkbox.checked) {
+        checked.push(index);
+      } else {
+        checked = checked.filter(i => i !== index);
+      }
+
+      localStorage.setItem(
+        "ege-" + currentDate,
+        JSON.stringify(checked)
+      );
+
+      render();
+    });
+
+    const span = document.createElement("span");
+    span.textContent = task;
+
+    label.appendChild(checkbox);
+    label.appendChild(span);
+    tasks.appendChild(label);
+  });
+
+  const percent = Math.round(
+    checked.length / today.tasks.length * 100
+  );
+
+  document.getElementById("bar").style.width = percent + "%";
+
+  document.getElementById("progress").textContent =
+    "Выполнено: " + checked.length + " из " +
+    today.tasks.length + " (" + percent + "%)";
+}
+
+function resetTasks() {
+  if (confirm("Сбросить все отметки за сегодня?")) {
+    checked = [];
+    localStorage.removeItem("ege-" + currentDate);
+    render();
+  }
+}
+
+render();
+
+setInterval(render, 30000);
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden) render();
+});
+</script>
+</body>
+</html>
